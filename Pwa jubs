@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AutoFix Mobile</title>
+    
+    <!-- PWA Meta Tags -->
+    <meta name="theme-color" content="#667eea">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="AutoFix">
+    <meta name="description" content="Sistema completo de gestão para oficina">
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="data:application/json;base64,eyJuYW1lIjoiQXV0b0ZpeCIsInNob3J0X25hbWUiOiJBdXRvRml4IiwidGhlbWVfY29sb3IiOiIjNjY3ZWVhIiwiYmFja2dyb3VuZF9jb2xvciI6IiNmZmZmZmYiLCJkaXNwbGF5Ijoic3RhbmRhbG9uZSIsInN0YXJ0X3VybCI6Ii8iLCJzY29wZSI6Ii8iLCJpY29ucyI6W3sic3JjIjoiZGF0YTppbWFnZS9zdmcreG1sO2Jhc2U2NCxQSE4yWnlCM2FXUjBhRDBpTVRBd0lpQm9aV2xuYUhROUlqRXdNQ0lnZG1sbGQwSnZlRDBpTUNBd0lERXdNQ0F4TURBZ1ptbHNiRDBpSXpZMk4yVmxZU0lnZUcxc2JuTTlJbWgwZEhBNkx5OTNNM2d1YjNKbkx6SXdNREF2YzNabklqNEtQSEpsWTNRZ2VEMGlNVEFpSUhrOUlqRXdJaUIzYVdSMGFEMGlPREFpSUdobGFXZG9kRDBpT0RBaUlIUjRQU0l6TUNJZ2MzUnliMnRsUFNJalptWm1JaUJtYVd4c1BTSWpOalkzWldWaElpQnlaRDBpTVRBaUx6NEtQSFJsZUhRZ2VEMGlOVEFpSUhrOUlqTTFJaUJtYVd4c1BTSWpabVptWm1ZaUlHWnZiblF0YzJsNlpUMGlNVFlpSUhSbGVIUXRZVzVqYUc5eVBTSnRhV1JrYkdVaVBrWkJQQzlqYVhKamJHVStQQzl6ZG1jKyIsInNpemVzIjoiMTAweDEwMCIsInR5cGUiOiJpbWFnZS9zdmcreG1sIn1dfQ==">
+    
+    <!-- Favicon -->
+    <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgdmlld0JveD0iMCAwIDEwMCAxMDAiIGZpbGw9IiM2NjdlZWEiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHg9IjEwIiB5PSIxMCIgd2lkdGg9IjgwIiBoZWlnaHQ9IjgwIiB0eD0iMzAiIHN0cm9rZT0iI2ZmZiIgZmlsbD0iIzY2N2VlYSIgcmQ9IjEwIi8+Cjx0ZXh0IHg9IjUwIiB5PSIzNSIgZmlsbD0iI2ZmZmZmZiIgZm9udC1zaXplPSIxNiIgdGV4dC1hbmNob3I9Im1pZGRsZSI+RkE8L2NpcmNsZT4KPC9zdmc+">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            overflow-x: hidden;
+            min-height: 100vh;
+            min-height: 100dvh;
+        }
+
+        .app-container {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            min-height: 100dvh;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 1rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header h1 {
+            color: #667eea;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .main-content {
+            flex: 1;
+            padding: 1rem;
+            overflow-y: auto;
+        }
+
+        .module-grid {
+            display: grid;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .module-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 1.5rem;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .module-card:active {
+            transform: scale(0.98);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .module-card h3 {
+            color: #2c3e50;
+            margin-bottom: 0.5rem;
+            font-size: 1.2rem;
+        }
+
+        .module-card p {
+            color: #666;
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+
+        .module-icon {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        .quick-actions {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+
+        .quick-actions h3 {
+            margin-bottom: 1rem;
+            color: #2c3e50;
+        }
+
+        .action-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .btn {
+            padding: 1rem;
+            border: none;
+            border-radius: 10px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .btn:active {
+            transform: scale(0.95);
+        }
+
+        .btn-primary { background: linear-gradient(135deg, #667eea, #764ba2); color: white; }
+        .btn-success { background: linear-gradient(135deg, #28a745, #20c997); color: white; }
+        .btn-warning { background: linear-gradient(135deg, #ffc107, #fd7e14); color: #333; }
+        .btn-info { background: linear-gradient(135deg, #17a2b8, #007bff); color: white; }
+
+        .stats-mini {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .stat-mini {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 1rem;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .stat-mini-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-mini-label {
+            font-size: 0.8rem;
+            opacity: 0.9;
+        }
+
+        .bottom-nav {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 1rem;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-around;
+            position: sticky;
+            bottom: 0;
+            z-index: 100;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-decoration: none;
+            color: #666;
+            font-size: 0.8rem;
+            padding: 0.5rem;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+            min-width: 60px;
+        }
+
+        .nav-item.active {
+            color: #667eea;
+            background: rgba(102, 126, 234, 0.1);
+        }
+
+        .nav-item:active {
+            transform: scale(0.95);
+        }
+
+        .nav-icon {
+            font-size: 1.5rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .camera-input {
+            position: absolute;
+            opacity: 0;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+        }
+
+        .camera-card {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        /* Responsive adjustments */
+        @media (min-width: 768px) {
+            .module-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .action-buttons {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+
+        /* PWA Install Button */
+        .install-prompt {
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: white;
+            padding: 1rem;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+            text-align: center;
+            display: none;
+        }
+
+        .install-prompt.show {
+            display: block;
+        }
+
+        /* Loading states */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid #f3f3f3;
+            border-radius: 50%;
+            border-top-color: #667eea;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Form styles for mobile */
+        .mobile-form {
+            padding: 1rem;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: bold;
+            color: #495057;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #ced4da;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            border-color: #667eea;
+            outline: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <div class="header">
+            <h1>🔧 AutoFix Mobile</h1>
+        </div>
+
+        <!-- Install Prompt -->
+        <div id="installPrompt" class="install-prompt">
+            <p><strong>📱 Instalar App</strong></p>
+            <p>Adicione à tela inicial para acesso rápido!</p>
+            <button class="btn btn-success" onclick="installPWA()">Instalar Agora</button>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            
+            <!-- Home Page -->
+            <div id="home" class="page active">
+                <!-- Stats Mini -->
+                <div class="stats-mini">
+                    <div class="stat-mini">
+                        <div class="stat-mini-value" id="todayQuotes">0</div>
+                        <div class="stat-mini-label">Orçamentos Hoje</div>
+                    </div>
+                    <div class="stat-mini">
+                        <div class="stat-mini-value" id="todayRevenue">R$ 0</div>
+                        <div class="stat-mini-label">Receita Hoje</div>
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="quick-actions">
+                    <h3>⚡ Ações Rápidas</h3>
+                    <div class="action-buttons">
+                        <button class="btn btn-success" onclick="showPage('camera')">📷 Foto Orçamento</button>
+                        <button class="btn btn-primary" onclick="showPage('calculator')">🧮 Calculadora</button>
+                        <button class="btn btn-warning" onclick="showPage('customers')">👥 Clientes</button>
+                        <button class="btn btn-info" onclick="showPage('reports')">📊 Relatórios</button>
+                    </div>
+                </div>
+
+                <!-- Main Modules -->
+                <div class="module-grid">
+                    <div class="module-card" onclick="showPage('camera')">
+                        <div class="module-icon">📸</div>
+                        <h3>Orçamento por Foto</h3>
+                        <p>Tire foto dos danos e gere orçamento automático com IA</p>
+                    </div>
+
+                    <div class="module-card" onclick="showPage('calculator')">
+                        <div class="module-icon">🧮</div>
+                        <h3>Calculadora Manual</h3>
+                        <p>Crie orçamentos detalhados manualmente com precisão</p>
+                    </div>
+
+                    <div class="module-card" onclick="showPage('customers')">
+                        <div class="module-icon">👥</div>
+                        <h3>Gestão de Clientes</h3>
+                        <p>Cadastre e gerencie clientes e histórico de serviços</p>
+                    </div>
+
+                    <div class="module-card" onclick="showPage('services')">
+                        <div class="module-icon">🔧</div>
+                        <h3>Controle de Serviços</h3>
+                        <p>Acompanhe serviços em andamento e prazos</p>
+                    </div>
+
+                    <div class="module-card" onclick="showPage('calendar')">
+                        <div class="module-icon">📅</div>
+                        <h3>Agenda</h3>
+                        <p>Gerencie agendamentos e compromissos</p>
+                    </div>
+
+                    <div class="module-card" onclick="showPage('reports')">
+                        <div class="module-icon">📈</div>
+                        <h3>Relatórios</h3>
+                        <p>Análise financeira e estatísticas de performance</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Camera Page -->
+            <div id="camera" class="page">
+                <div class="module-card camera-card">
+                    <input type="file" id="cameraInput" class="camera-input" accept="image/*" capture="environment" onchange="processImage(this)">
+                    <div class="module-icon">📷</div>
+                    <h3>Fotografar Danos</h3>
+                    <p>Toque para abrir a câmera e fotografar os danos do veículo</p>
+                </div>
+
+                <div id="imagePreview" style="display: none;">
+                    <img id="capturedImage" style="width: 100%; border-radius: 10px; margin: 1rem 0;">
+                    <div class="quick-actions">
+                        <h3>🤖 Análise IA</h3>
+                        <div id="aiAnalysis">
+                            <div class="loading"></div>
+                            <span>Analisando danos...</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mobile-form" id="vehicleForm" style="display: none;">
+                    <h3>🚗 Dados do Veículo</h3>
+                    <div class="form-group">
+                        <label>Marca</label>
+                        <select id="mobileBrand">
+                            <option value="">Selecione...</option>
+                            <option value="volkswagen">Volkswagen</option>
+                            <option value="chevrolet">Chevrolet</option>
+                            <option value="fiat">Fiat</option>
+                            <option value="ford">Ford</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Modelo</label>
+                        <input type="text" id="mobileModel" placeholder="Ex: Gol">
+                    </div>
+                    <div class="form-group">
+                        <label>Ano</label>
+                        <input type="number" id="mobileYear" placeholder="2020">
+                    </div>
+                    <button class="btn btn-primary" onclick="generateMobileQuote()" style="width: 100%;">
+                        💰 Gerar Orçamento
+                    </button>
+                </div>
+
+                <div id="mobileQuoteResult" style="display: none;" class="quick-actions">
+                    <h3>💰 Orçamento Gerado</h3>
+                    <div style="text-align: center; font-size: 2rem; font-weight: bold; color: #28a745; margin: 1rem 0;" id="mobileTotal">
+                        R$ 0,00
+                    </div>
+                    <div class="action-buttons">
+                        <button class="btn btn-success" onclick="sendMobileWhatsApp()">📱 WhatsApp</button>
+                        <button class="btn btn-info" onclick="saveMobileQuote()">💾 Salvar</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Calculator Page -->
+            <div id="calculator" class="page">
+                <div class="mobile-form">
+                    <h3>🧮 Calculadora Manual</h3>
+                    
+                    <div class="form-group">
+                        <label>Tipo de Dano</label>
+                        <select id="damageType" onchange="calculateMobile()">
+                            <option value="">Selecione...</option>
+                            <option value="scratch">Risco Superficial</option>
+                            <option value="deep_scratch">Risco Profundo</option>
+                            <option value="dent">Amassado</option>
+                            <option value="paint_chip">Descascado</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Área (cm²)</label>
+                        <input type="number" id="damageArea" placeholder="Ex: 100" onchange="calculateMobile()">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Severidade</label>
+                        <select id="damageSeverity" onchange="calculateMobile()">
+                            <option value="1.0">🟢 Leve</option>
+                            <option value="1.5">🟡 Moderada</option>
+                            <option value="2.0">🔴 Severa</option>
+                        </select>
+                    </div>
+
+                    <div class="stat-mini" style="margin: 1rem 0;">
+                        <div class="stat-mini-value" id="calcResult">R$ 0,00</div>
+                        <div class="stat-mini-label">Total Estimado</div>
+                    </div>
+
+                    <button class="btn btn-primary" onclick="saveCalculation()" style="width: 100%;">
+                        💾 Salvar Orçamento
+                    </button>
+                </div>
+            </div>
+
+            <!-- Customers Page -->
+            <div id="customers" class="page">
+                <div class="action-buttons" style="margin-bottom: 1rem;">
+                    <button class="btn btn-success" onclick="showCustomerForm()">➕ Novo</button>
+                    <button class="btn btn-info" onclick="searchCustomers()">🔍 Buscar</button>
+                </div>
+
+                <div id="customersList">
+                    <!-- Lista de clientes será carregada aqui -->
+                </div>
+
+                <div id="customerForm" class="mobile-form" style="display: none;">
+                    <h3>👤 Cadastrar Cliente</h3>
+                    <div class="form-group">
+                        <label>Nome *</label>
+                        <input type="text" id="customerName" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Telefone *</label>
+                        <input type="tel" id="customerPhone" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Veículo</label>
+                        <input type="text" id="customerVehicle" placeholder="Marca Modelo Ano">
+                    </div>
+                    <div class="action-buttons">
+                        <button class="btn btn-success" onclick="saveMobileCustomer()">💾 Salvar</button>
+                        <button class="btn btn-warning" onclick="cancelCustomerForm()">❌ Cancelar</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Services Page -->
+            <div id="services" class="page">
+                <div class="quick-actions">
+                    <h3>🔧 Serviços Ativos</h3>
+                    <div id="activeServices">
+                        <p>Nenhum serviço em andamento</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Calendar Page -->
+            <div id="calendar" class="page">
+                <div class="quick-actions">
+                    <h3>📅 Agenda de Hoje</h3>
+                    <div id="todayAppointments">
+                        <p>Nenhum agendamento para hoje</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Reports Page -->
+            <div id="reports" class="page">
+                <div class="stats-mini">
+       
